@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord · Enquête AAUCA · Ciudad de la Paz</title>
+<style>
+  :root {
+    --encre: #1f2523;
+    --gris: #5d6663;
+    --trait: #dfe3e1;
+    --fond: #f6f5f1;
+    --carte: #ffffff;
+    --accent: #2f5d50;
+    --accent-clair: #dce8e3;
+    --ocre: #b5652b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--encre);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .contenu { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* En-tête */
+  header.entete { background: var(--accent); color: #fff; padding: 48px 0 40px; }
+  .surtitre { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; opacity: .8; margin: 0 0 12px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+  .chapeau { max-width: 720px; margin: 0; opacity: .92; }
+
+  /* Navigation */
+  nav.blocs { position: sticky; top: 0; z-index: 5; background: var(--carte); border-bottom: 1px solid var(--trait); }
+  nav.blocs ul { list-style: none; margin: 0 auto; padding: 0 24px; max-width: 1120px; display: flex; gap: 4px; overflow-x: auto; }
+  nav.blocs a { display: block; padding: 14px 12px; color: var(--gris); text-decoration: none; font-size: 14px; white-space: nowrap; border-bottom: 2px solid transparent; }
+  nav.blocs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Chiffres clés */
+  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 32px 0 8px; }
+  .chiffre { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 20px 22px; }
+  .chiffre .valeur { font-family: Georgia, serif; font-size: 40px; line-height: 1; color: var(--accent); }
+  .chiffre .libelle { margin-top: 8px; font-size: 14px; color: var(--gris); }
+
+  /* Blocs */
+  section.bloc { padding-top: 40px; }
+  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 6px; padding-top: 8px; border-top: 2px solid var(--encre); }
+  h2 .num { color: var(--ocre); margin-right: 10px; }
+  .intro-bloc { color: var(--gris); margin: 0 0 20px; max-width: 760px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+  @media (max-width: 520px) { .grille { grid-template-columns: 1fr; } }
+
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 22px 24px; display: flex; flex-direction: column; }
+  .carte h3 { font-size: 17px; margin: 0 0 4px; }
+  .carte h3 .num { color: var(--ocre); font-weight: 400; margin-right: 6px; }
+  .question { font-size: 13px; color: var(--gris); font-style: italic; margin: 0 0 4px; }
+  .meta { font-size: 12px; color: var(--gris); margin: 0 0 16px; }
+  .meta b { font-weight: 600; color: var(--encre); }
+
+  /* Barres */
+  .barres { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+  .barre { display: grid; grid-template-columns: minmax(120px, 42%) 1fr; gap: 10px; align-items: center; font-size: 14px; }
+  .barre .etiquette { text-align: right; line-height: 1.25; }
+  .barre .piste { position: relative; height: 22px; background: var(--fond); border-radius: 3px; }
+  .barre .rempli { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+  .barre.forte .rempli { background: var(--ocre); }
+  .barre .valeur { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .barre .valeur .n { color: var(--gris); margin-left: 4px; }
+
+  /* Lecture critique */
+  .lecture { margin-top: auto; border-left: 3px solid var(--ocre); background: #fbf6f1; padding: 10px 14px; font-size: 14px; }
+  .lecture strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ocre); margin-bottom: 2px; }
+  .a-rediger { color: #8a4a1c; }
+
+  /* Note méthodologique */
+  .methode { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 22px 26px; margin-top: 20px; }
+  .methode h3 { margin: 0 0 8px; font-size: 17px; }
+  .methode ul { margin: 0; padding-left: 20px; }
+  .methode li { margin-bottom: 6px; }
+
+  footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--trait); font-size: 13px; color: var(--gris); }
+  footer p { margin: 0 0 4px; }
+
+  @media print {
+    nav.blocs { display: none; }
+    body { background: #fff; }
+    .carte, .chiffre, .methode { break-inside: avoid; }
+    header.entete { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rempli { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="contenu">
+    <p class="surtitre">Projet de fin d'études · Analyse du site · Panel statistique</p>
+    <h1>Vie quotidienne des étudiants et du personnel de l'AAUCA à Ciudad de la Paz</h1>
+    <p class="chapeau">Résultats de l'enquête en ligne menée en novembre 2026 auprès des étudiants, enseignants et personnel de l'Université afro-américaine d'Afrique centrale. Ils renseignent l'espace vécu de la ville nouvelle : où l'on va, comment, ce qui manque et ce que l'on en pense.</p>
+  </div>
+</header>
+
+<nav class="blocs" aria-label="Blocs de l'enquête">
+  <ul>
+    <li><a href="#bloc-1">I · Profil</a></li>
+    <li><a href="#bloc-2">II · Pratiques de la ville</a></li>
+    <li><a href="#bloc-3">III · Manques et attentes</a></li>
+    <li><a href="#bloc-4">IV · Perception</a></li>
+    <li><a href="#bloc-5">V · Oyala</a></li>
+    <li><a href="#methode">Méthode</a></li>
+  </ul>
+</nav>
+
+<main class="contenu">
+
+  <div class="chiffres" id="chiffres"></div>
+
+  <section class="bloc" id="bloc-1">
+    <h2><span class="num">I</span>Profil des répondants</h2>
+    <p class="intro-bloc">Qui a répondu, depuis quand ces personnes vivent dans la ville nouvelle et où elles logent pendant l'année universitaire.</p>
+    <div class="grille" data-bloc="1"></div>
+  </section>
+
+  <section class="bloc" id="bloc-2">
+    <h2><span class="num">II</span>Pratiques de la ville</h2>
+    <p class="intro-bloc">Les lieux fréquentés en dehors du campus, les lieux de rencontre, les modes de déplacement et l'usage du week-end.</p>
+    <div class="grille" data-bloc="2"></div>
+  </section>
+
+  <section class="bloc" id="bloc-3">
+    <h2><span class="num">III</span>Manques et attentes</h2>
+    <p class="intro-bloc">Ce qui fait défaut dans la ville et ce qui donnerait envie de se rendre dans un lieu de rencontre ouvert à tous.</p>
+    <div class="grille" data-bloc="3"></div>
+  </section>
+
+  <section class="bloc" id="bloc-4">
+    <h2><span class="num">IV</span>Perception de la ville nouvelle</h2>
+    <p class="intro-bloc">Le lieu préféré et le mot choisi pour décrire Ciudad de la Paz.</p>
+    <div class="grille" data-bloc="4"></div>
+  </section>
+
+  <section class="bloc" id="bloc-5">
+    <h2><span class="num">V</span>Oyala dans les pratiques</h2>
+    <p class="intro-bloc">Part des répondants qui citent spontanément Oyala parmi les lieux fréquentés, selon leur ancienneté dans la ville.</p>
+    <div class="grille" data-bloc="5"></div>
+  </section>
+
+  <section class="bloc" id="methode">
+    <h2><span class="num">·</span>Note méthodologique</h2>
+    <div class="methode">
+      <h3>Comment lire ces résultats</h3>
+      <ul>
+        <li>Questionnaire en ligne (Google Forms) en espagnol, diffusé auprès de la communauté de l'AAUCA. Les intitulés sont traduits en français ; la question d'origine figure sous chaque titre.</li>
+        <li><span id="n-valides"></span> questionnaires retenus. La base varie d'une question à l'autre, car certaines personnes n'ont pas répondu à toutes les questions.</li>
+        <li>Les pourcentages sont calculés sur le nombre de personnes ayant répondu à la question. Quand plusieurs réponses étaient possibles, leur total dépasse 100 %.</li>
+        <li>Les questions ouvertes (lieux fréquentés, lieu préféré, mot) ont été regroupées en catégories par l'autrice.</li>
+        <li>L'échantillon n'est pas représentatif : les répondants se sont portés volontaires, et les résidents du campus y sont très majoritaires. Les résultats décrivent des tendances, pas des proportions exactes de la population.</li>
+        <li>Les réponses sont anonymes. Seuls des totaux sont publiés sur cette page.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="contenu">
+    <p>Projet de fin d'études · École d'Architecture de Casablanca · Elena Ada NDONG OBONO</p>
+    <p>Encadrement : Dr Kaoutare Amini Alaoui</p>
+    <p>Données : enquête en ligne auprès de la communauté de l'AAUCA, novembre 2026.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------------
+   DONNÉES AGRÉGÉES
+   n = nombre de réponses, base = personnes ayant répondu.
+   Pour corriger un chiffre, modifiez-le ici : la page se met à jour.
+   --------------------------------------------------------------- */
+const questions = [
+  { id: "profil", bloc: 1, num: "1.1", titre: "Statut des répondants",
+    question: "¿Cuál es tu relación con la AAUCA / INSTIC?",
+    multiple: false, base: 87,
+    reponses: [["Étudiant(e)", 71], ["Enseignant(e)", 10], ["Autre personnel", 6]],
+    lecture: "" },
+  { id: "anciennete", bloc: 1, num: "1.2", titre: "Ancienneté dans la ville nouvelle",
+    question: "¿Desde cuándo vives en la nueva capital?",
+    multiple: false, base: 87, ordreFixe: true,
+    reponses: [["Moins de 6 mois", 22], ["6 mois à 1 an", 6], ["1 à 2 ans", 8], ["Plus de 2 ans", 43], ["Non précisé", 8]],
+    lecture: "" },
+  { id: "logement", bloc: 1, num: "1.3", titre: "Logement pendant l'année universitaire",
+    question: "¿Dónde vives durante el año escolar?",
+    multiple: false, base: 87,
+    reponses: [["Résidence du campus", 79], ["Logement en ville nouvelle", 4], ["Hors de Ciudad de la Paz", 2], ["À Oyala", 1]],
+    lecture: "" },
+
+  { id: "lieux", bloc: 2, num: "2.1", titre: "Lieux fréquentés en dehors du campus",
+    question: "Cuando sales del campus, ¿a dónde vas más a menudo? (question ouverte, réponses regroupées)",
+    multiple: true, base: 74,
+    reponses: [["Oyala", 34], ["Bata", 19], ["Hôtel Djibloho", 19], ["Campus et université", 17], ["Feria", 12], ["Dubai", 7], ["Candy", 6], ["Añisok", 6], ["Autres villes (Mongomo, Ebibeyin, Malabo…)", 6], ["Autre ou aucun lieu", 6], ["Église", 4], ["Unicon", 2]],
+    lecture: "" },
+  { id: "reunion", bloc: 2, num: "2.2", titre: "Lieux de rencontre entre amis",
+    question: "¿Dónde sueles reunirte con amigos o compañeros?",
+    multiple: true, base: 85,
+    reponses: [["Sur le campus", 50], ["À la résidence ou chez soi", 26], ["Sur un terrain de sport", 16], ["Dans un bar ou un restaurant", 12], ["Dans la rue ou en plein air", 9], ["Ne se réunit pas", 8]],
+    lecture: "" },
+  { id: "deplacements", bloc: 2, num: "2.3", titre: "Modes de déplacement",
+    question: "¿Cómo te desplazas habitualmente por la ciudad?",
+    multiple: true, base: 87,
+    reponses: [["Taxi", 53], ["À pied", 29], ["Voiture (personnelle ou d'un proche)", 14], ["Moto", 1], ["Transport universitaire", 1], ["Vélo", 0]],
+    lecture: "" },
+  { id: "weekend", bloc: 2, num: "2.4", titre: "Le week-end",
+    question: "¿Qué haces normalmente los fines de semana?",
+    multiple: true, base: 86,
+    reponses: [["Reste à la résidence ou chez soi", 39], ["Étudie ou travaille", 36], ["Fait du sport", 29], ["Voyage dans une autre ville", 18], ["Va à l'église", 17], ["Sort manger ou boire", 12]],
+    lecture: "" },
+
+  { id: "manque", bloc: 3, num: "3.1", titre: "Ce qui manque dans la ville",
+    question: "¿Qué echas en falta en la ciudad? (trois choix au plus)",
+    multiple: true, base: 84,
+    reponses: [["Marché ou commerces de proximité", 51], ["Lieux bon marché pour manger", 38], ["Espaces de sport", 35], ["Activités culturelles", 33], ["Lieux pour se réunir sans consommer", 23]],
+    lecture: "" },
+  { id: "attire", bloc: 3, num: "3.2", titre: "Ce qui attirerait vers un lieu de rencontre ouvert à tous",
+    question: "¿Qué te haría ir a un lugar de encuentro abierto a todos?",
+    multiple: true, base: 84,
+    reponses: [["Nourriture et boissons à bon prix", 29], ["Musique, cinéma ou activités", 20], ["Des gens que je connais", 15], ["Marché ou étals d'artisanat", 12], ["Ombre et endroit où s'asseoir", 8]],
+    lecture: "" },
+
+  { id: "prefere", bloc: 4, num: "4.1", titre: "Lieu préféré de la ville nouvelle",
+    question: "¿Cuál es el lugar de la nueva capital que más te gusta? (question ouverte, réponses regroupées)",
+    multiple: false, base: 78,
+    reponses: [["Campus et université", 21], ["Hôtel Djibloho", 18], ["Candy et le lac", 15], ["Aucun ou ne sait pas", 7], ["Autre", 6], ["Tours, Sénat, logements", 5], ["Dubai", 3], ["Feria", 2], ["Oyala", 1]],
+    lecture: "" },
+  { id: "mot", bloc: 4, num: "4.2", titre: "Ciudad de la Paz en un mot",
+    question: "Describe la nueva capital con una sola palabra (question ouverte, réponses regroupées)",
+    multiple: false, base: 77,
+    reponses: [["Calme, paix", 26], ["Vide, isolée, ennuyeuse", 24], ["Avenir, potentiel", 12], ["Belle, agréable", 10], ["Forêt", 4], ["Autre", 1]],
+    lecture: "" },
+
+  { id: "oyala", bloc: 5, num: "5.1", titre: "Part des répondants qui citent Oyala, selon l'ancienneté",
+    question: "Croisement des questions 1.2 et 2.1. Réponses « Non précisé » exclues.",
+    croise: true,
+    reponses: [["Moins de 6 mois", 5, 18], ["6 mois et plus", 26, 49]],
+    lecture: "" }
+];
+
+/* Pistes pour rédiger les lectures critiques (affichées tant que le texte est vide). */
+const pistes = {
+  profil: "Qui parle ici, et qui ne parle pas ?",
+  anciennete: "Que change le fait qu'un quart des répondants soit arrivé depuis moins de six mois ?",
+  logement: "Que signifie une communauté qui vit presque entièrement sur le campus ?",
+  lieux: "Oyala est le lieu le plus cité : est-ce un choix ou une nécessité ?",
+  reunion: "Où se fait la vie sociale, et quels espaces de la ville en sont absents ?",
+  deplacements: "Que dit la dépendance au taxi de la forme de la ville ?",
+  weekend: "Que dit un week-end passé surtout à la résidence ?",
+  manque: "Quels manques un projet d'architecture peut-il réellement combler ?",
+  attire: "Quel programme découle de ces attentes ?",
+  prefere: "Pourquoi Oyala, si fréquenté, n'est-il presque jamais le lieu préféré ?",
+  mot: "Calme ou vide : deux lectures du même espace ?",
+  oyala: "Que nous apprend l'écart entre nouveaux arrivants et anciens ?"
+};
+
+function pct(n, base) { return base ? Math.round(100 * n / base) : 0; }
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/* Chiffres clés */
+const profil = questions.find(q => q.id === "profil");
+const total = profil.base;
+const nb = lib => profil.reponses.find(r => r[0] === lib)[1];
+const chiffres = [
+  [total, "questionnaires retenus"],
+  [nb("Étudiant(e)"), "étudiants"],
+  [nb("Enseignant(e)"), "enseignants"],
+  [nb("Autre personnel"), "autres membres du personnel"]
+];
+const zoneChiffres = document.getElementById("chiffres");
+chiffres.forEach(([v, l]) => {
+  const c = el("div", "chiffre");
+  c.append(el("div", "valeur", v), el("div", "libelle", l));
+  zoneChiffres.append(c);
+});
+document.getElementById("n-valides").textContent = total;
+
+/* Graphiques */
+questions.forEach(q => {
+  const carte = el("article", "carte");
+  carte.id = "q-" + q.id;
+
+  const h3 = el("h3");
+  h3.append(el("span", "num", q.num), document.createTextNode(q.titre));
+  carte.append(h3, el("p", "question", q.question));
+
+  const meta = el("p", "meta");
+  if (q.croise) {
+    meta.textContent = "Part de chaque groupe qui cite Oyala spontanément.";
+  } else {
+    meta.append(document.createTextNode("Base : "), el("b", "", q.base + " répondants"),
+      document.createTextNode(q.multiple ? " · plusieurs réponses possibles, le total dépasse 100 %" : " · une seule réponse"));
+  }
+  carte.append(meta);
+
+  let lignes = q.reponses.map(r => q.croise
+    ? { lib: r[0], n: r[1], base: r[2], p: pct(r[1], r[2]) }
+    : { lib: r[0], n: r[1], base: q.base, p: pct(r[1], q.base) });
+  if (!q.ordreFixe && !q.croise) lignes.sort((a, b) => b.n - a.n);
+  const max = q.croise ? 100 : Math.max(...lignes.map(l => l.p));
+
+  const barres = el("div", "barres");
+  barres.setAttribute("role", "img");
+  barres.setAttribute("aria-label", q.titre + " : " + lignes.map(l => l.lib + " " + l.p + " %").join(", "));
+  lignes.forEach((l, i) => {
+    const ligne = el("div", "barre" + (i === 0 && !q.croise && !q.ordreFixe ? " forte" : ""));
+    const piste = el("div", "piste");
+    const largeur = max ? (l.p / max) * 68 : 0;
+    const rempli = el("div", "rempli");
+    rempli.style.width = largeur + "%";
+    const valeur = el("div", "valeur");
+    valeur.style.left = "calc(" + largeur + "% + 6px)";
+    valeur.append(document.createTextNode(l.p + " %"),
+      el("span", "n", q.croise ? "(" + l.n + " sur " + l.base + ")" : "(" + l.n + ")"));
+    piste.append(rempli, valeur);
+    ligne.append(el("div", "etiquette", l.lib), piste);
+    barres.append(ligne);
+  });
+  carte.append(barres);
+
+  const lecture = el("div", "lecture");
+  lecture.append(el("strong", "", "Lecture critique"));
+  if (q.lecture) {
+    lecture.append(el("span", "", q.lecture));
+  } else {
+    lecture.append(el("span", "a-rediger", "[À rédiger. Piste : " + pistes[q.id] + "]"));
+  }
+  carte.append(lecture);
+
+  document.querySelector('.grille[data-bloc="' + q.bloc + '"]').append(carte);
+});
+</script>
+</body>
+</html>
